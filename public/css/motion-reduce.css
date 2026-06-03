@@ -1,0 +1,14 @@
+/* Respect user motion preferences. Strobes + animations are off; static layout. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --beat: 0 !important; --drop-flash: 0 !important; --thump: 0 !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .art       { transform: none !important; }
+  .backdrop  { transform: scale(1.2) !important; filter: blur(48px) saturate(180%) brightness(0.75) !important; }
+  .halo      { animation: none !important; }
+  body[data-fun="1"] { animation: none !important; }
+  .rgb-r, .rgb-g, .rgb-b, .strobe { display: none !important; }
+}

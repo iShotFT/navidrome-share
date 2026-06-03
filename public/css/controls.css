@@ -1,0 +1,128 @@
+.primary-ctrls {
+  display: grid;
+  grid-template-columns: 56px auto 56px;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding: 4px 0;
+}
+.ctrl-spacer { width: 56px; height: 56px; }
+.ctrl {
+  background: transparent;
+  color: var(--fg-dim);
+  border: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: background var(--t-1), color var(--t-1), transform 120ms var(--ease);
+}
+.ctrl-side {
+  width: 56px;
+  height: 56px;
+}
+.ctrl-side:hover  { background: rgba(255,255,255,0.08); color: var(--fg); }
+.ctrl-side:active { transform: scale(0.94); }
+.ctrl-side svg    { width: 30px; height: 30px; fill: currentColor; }
+
+.ctrl-play {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  background: var(--accent);
+  color: var(--accent-on);
+  box-shadow:
+    var(--shadow-2),
+    0 0 0 calc(8px + var(--energy) * 14px) var(--accent-ring),
+    0 0 calc(20px + var(--energy) * 40px)  var(--accent-glow);
+  transition:
+    transform 240ms cubic-bezier(.2, .9, .3, 1),
+    box-shadow 240ms cubic-bezier(.2, .9, .3, 1),
+    background var(--t-1);
+}
+.ctrl-play:hover  { transform: scale(1.06); }
+.ctrl-play:active { transform: scale(0.94); }
+.ctrl-play svg    { width: 34px; height: 34px; fill: currentColor; position: relative; z-index: 1; }
+.ctrl-play .i-pause { display: none; }
+body.is-playing .ctrl-play .i-play  { display: none; }
+body.is-playing .ctrl-play .i-pause { display: block; }
+
+.ctrl-play .halo-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from calc(var(--hue, 0) * 2deg),
+    transparent 0%,
+    color-mix(in oklab, var(--accent) 80%, transparent) 30%,
+    transparent 60%,
+    color-mix(in oklab, var(--accent) 80%, transparent) 90%,
+    transparent 100%
+  );
+  opacity: calc(var(--energy) * 0.7);
+  filter: blur(6px);
+  pointer-events: none;
+  transition: opacity 120ms linear;
+}
+
+/* Secondary controls row */
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2px;
+  margin-top: -8px;
+}
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--fg-dim);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background var(--t-1), color var(--t-1);
+}
+.icon-btn:hover  { background: rgba(255,255,255,0.08); color: var(--fg); }
+.icon-btn:active { background: rgba(255,255,255,0.12); }
+.icon-btn svg    { width: 20px; height: 20px; fill: currentColor; }
+
+.volume { display: flex; align-items: center; gap: 4px; }
+.vol-slider { width: 0; overflow: hidden; display: flex; align-items: center; transition: width var(--t-2); }
+.volume:hover .vol-slider,
+.volume:focus-within .vol-slider { width: 96px; }
+.vol-range {
+  -webkit-appearance: none; appearance: none;
+  width: 90px; height: 20px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0 6px 0 0;
+}
+.vol-range::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--vol, 100%), rgba(255,255,255,0.18) var(--vol, 100%));
+}
+.vol-range::-moz-range-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--vol, 100%), rgba(255,255,255,0.18) var(--vol, 100%));
+}
+.vol-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 12px; height: 12px; margin-top: -4px;
+  background: var(--accent); border: none; border-radius: 50%; cursor: pointer;
+  transition: box-shadow var(--t-1);
+}
+.vol-range::-webkit-slider-thumb:hover { box-shadow: 0 0 0 6px var(--accent-ring); }
+.vol-range::-moz-range-thumb { width: 12px; height: 12px; background: var(--accent); border: none; border-radius: 50%; cursor: pointer; }
+
+.extras {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.download    { text-decoration: none; color: var(--fg-dim); }
+.fun-burst   { color: var(--accent); }
+.fun-burst:hover { color: var(--fg); background: color-mix(in oklab, var(--accent) 30%, transparent); }

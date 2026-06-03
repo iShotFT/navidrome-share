@@ -1,0 +1,93 @@
+/* Physics + chromatic burst + screen shake.
+   Active only when body[data-fun="1"] AND a drop has been triggered. */
+
+/* ---- chromatic burst on drop ----
+   The three .rgb-* divs each show the cover tinted to one channel, offset
+   slightly. --drop-flash spikes 0→1 for 600ms, CSS animates everything back. */
+body[data-fun="1"] .rgb-r,
+body[data-fun="1"] .rgb-g,
+body[data-fun="1"] .rgb-b {
+  background-image: inherit;       /* placeholder — we set per-instance below */
+  background-image: var(--cover-bg, none);
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(.2, .9, .3, 1),
+              transform 600ms cubic-bezier(.2, .9, .3, 1),
+              filter 600ms cubic-bezier(.2, .9, .3, 1);
+}
+
+body[data-fun="1"] .rgb-r {
+  background-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  mix-blend-mode: screen;
+  transform: translate(calc(var(--drop-flash) * -24px), 0);
+  filter: blur(calc(var(--drop-flash) * 6px));
+  opacity: calc(var(--drop-flash) * 0.55);
+}
+body[data-fun="1"] .rgb-g {
+  background-color: color-mix(in srgb, var(--accent-2) 35%, transparent);
+  mix-blend-mode: screen;
+  transform: translate(calc(var(--drop-flash) * 18px), calc(var(--drop-flash) * -10px));
+  filter: blur(calc(var(--drop-flash) * 4px));
+  opacity: calc(var(--drop-flash) * 0.45);
+}
+body[data-fun="1"] .rgb-b {
+  background-color: color-mix(in srgb, var(--tint) 35%, transparent);
+  mix-blend-mode: screen;
+  transform: translate(0, calc(var(--drop-flash) * 14px));
+  filter: blur(calc(var(--drop-flash) * 5px));
+  opacity: calc(var(--drop-flash) * 0.40);
+}
+
+body[data-fun="1"] .strobe {
+  opacity: calc(var(--drop-flash) * 0.35);
+  transition: opacity 320ms ease-out;
+}
+
+/* ---- "raining" state ---- */
+body.is-raining {
+  /* The cover is the only thing left; soft-grow it into the void it was. */
+  --raining-emph: 1;
+}
+body.is-raining .art {
+  animation: rain-art-pulse 1.2s ease-in-out infinite;
+}
+@keyframes rain-art-pulse {
+  0%, 100% { transform: scale(1.02); }
+  50%      { transform: scale(1.06); }
+}
+
+/* ---- confetti elements get a tiny glow ---- */
+.confetti {
+  box-shadow:
+    0 0 4px color-mix(in oklab, var(--accent) 80%, transparent),
+    0 0 10px color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+/* Physics CLONES (live at body root, not inside .shake-wrap). Each clone keeps
+   the visual style of its source class, but we override transitions/animations
+   so Matter's transform is authoritative. */
+[data-physics-clone] {
+  transition: none !important;
+  animation: none !important;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+}
+
+/* Make torn-off button clones look like the originals even outside their
+   container context. */
+[data-physics-clone].ctrl-play {
+  background: var(--accent) !important;
+}
+[data-physics-clone].icon-btn,
+[data-physics-clone].ctrl-side {
+  background: rgba(255,255,255,0.08);
+}
+[data-physics-clone].track {
+  background: rgba(15, 15, 20, 0.85);
+  border: 1px solid var(--hairline);
+}
+[data-physics-clone].artist,
+[data-physics-clone].album,
+[data-physics-clone].char {
+  /* text already styled by their class — no override needed */
+}

@@ -1,0 +1,117 @@
+.bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 0 2px;
+}
+.t-now, .t-end {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-faint);
+  font-weight: 500;
+  user-select: none;
+  min-width: 32px;
+}
+.t-end { text-align: right; }
+
+.track-progress {
+  position: relative;
+  height: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.track-progress::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.18);
+  transform: translateY(-50%);
+  transition: height var(--t-1);
+}
+.track-progress:hover::before { height: 6px; }
+.track-progress-buffer,
+.track-progress-fill {
+  position: absolute;
+  left: 0; top: 50%;
+  height: 4px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: width 100ms linear, height var(--t-1), background var(--t-1);
+}
+.track-progress-buffer { width: 0%; background: rgba(255,255,255,0.30); }
+.track-progress-fill   {
+  width: 0%;
+  background: var(--accent);
+  /* continuous accent glow with energy; beat-driven flash added in fun.css */
+  box-shadow: 0 0 calc(2px + var(--energy) * 14px) var(--accent-glow);
+  transition: width 100ms linear,
+              height var(--t-1),
+              background var(--t-1),
+              box-shadow 240ms cubic-bezier(.2, .9, .3, 1);
+}
+.track-progress:hover .track-progress-buffer,
+.track-progress:hover .track-progress-fill { height: 6px; }
+.track-progress-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  padding: 0;
+  cursor: grab;
+  left: 0%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 160ms var(--ease), box-shadow var(--t-1), background var(--t-1);
+}
+.track-progress:hover .track-progress-thumb,
+body.is-scrubbing .track-progress-thumb { opacity: 1; }
+.track-progress-thumb:hover  { box-shadow: 0 0 0 8px var(--accent-ring); }
+.track-progress-thumb:active { cursor: grabbing; transform: translate(-50%, -50%) scale(1.15); }
+
+/* ---- drop markers ----
+   Auto-detected drops + manual burst-button drops both get a tick on the
+   scrubber. Hover label via title attribute. */
+.drop-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.drop-marker {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 6px color-mix(in oklab, var(--accent) 60%, transparent),
+    0 0 0 1px rgba(0,0,0,0.4);
+  opacity: 0.95;
+  animation: drop-marker-pop 600ms cubic-bezier(.2, .9, .3, 1);
+}
+.drop-marker.is-manual {
+  background: color-mix(in oklab, var(--accent) 60%, white);
+}
+/* Offline-precomputed drops get a taller, brighter tick so you can see at a
+   glance how many the analyzer found. */
+.drop-marker.is-offline {
+  height: 18px;
+  background: var(--accent);
+  box-shadow:
+    0 0 10px var(--accent-glow),
+    0 0 0 1px rgba(0,0,0,0.5);
+}
+@keyframes drop-marker-pop {
+  0%   { transform: translate(-50%, -50%) scaleY(0); opacity: 0; }
+  60%  { transform: translate(-50%, -50%) scaleY(1.6); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scaleY(1);   opacity: 0.95; }
+}

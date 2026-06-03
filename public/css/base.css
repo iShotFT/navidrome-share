@@ -1,0 +1,141 @@
+/* Design tokens, fonts, body, audio-reactive var defaults.
+ *
+ * Custom property contract:
+ *   --bass --mid --treble --energy : 0..1, smoothed band energy (per frame)
+ *   --v0..--v4                     : 0..1, equalizer-band intensities
+ *   --hue                          : degrees, drifts with playback time
+ *   --beat                         : 0/1, fires once per detected beat (CSS eases back)
+ *   --drop-flash                   : 0/1, fires once per drop
+ *   --thump                        : 0/1, fires on each physics-floor collision
+ *   --accent / --accent-2 / --tint : multi-swatch palette from Vibrant
+ */
+
+@font-face {
+  font-family: 'InterVariable';
+  src: url('/static/vendor/inter/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'InterVariable';
+  src: url('/static/vendor/inter/InterVariable-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --accent: #1ed760;
+  --accent-2: #0a4e2a;
+  --tint:    #0e2418;
+  --bg-deep: #050507;
+  --accent-on: #001b0d;
+  --accent-glow: rgba(30, 215, 96, 0.35);
+  --accent-ring: rgba(30, 215, 96, 0.22);
+
+  --bass: 0; --mid: 0; --treble: 0; --energy: 0;
+  --v0: 0; --v1: 0; --v2: 0; --v3: 0; --v4: 0;
+  --hue: 0;
+  --beat: 0;
+  --drop-flash: 0;
+  --thump: 0;
+
+  --fg: #f4f4f6;
+  --fg-dim: rgba(244, 244, 246, 0.74);
+  --fg-faint: rgba(244, 244, 246, 0.48);
+  --hairline: rgba(255, 255, 255, 0.08);
+
+  --r-12: 12px; --r-16: 16px; --r-24: 24px;
+  --shadow-2: 0 14px 38px -8px rgba(0, 0, 0, 0.6);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-1: 200ms var(--ease);
+  --t-2: 360ms var(--ease);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  color: var(--fg);
+  font-family: 'InterVariable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  font-feature-settings: 'cv11' 1, 'ss03' 1, 'ss04' 1;
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Lock viewport — iOS Safari elastic overscroll otherwise lets the user
+     drag the whole page around, moving content off-screen. position:fixed
+     pins us to the visual viewport; touch-action:none prevents the page
+     itself from scrolling/panning; overscroll-behavior:none kills the
+     rubber-band bounce. */
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/* IMPORTANT: keep the html background opaque and the body background
+   transparent, otherwise the body bg would occlude .backdrop / .mesh / .scrim
+   which live at z-index -3..-1 in the body's stacking context. */
+html { background: var(--bg-deep); }
+body { background: transparent; }
+
+/* CRITICAL: the visible layout (hero + stage) lives inside .shake-wrap so the
+   shake transform applies HERE — not on <body>. A transformed ancestor becomes
+   the containing block for position:fixed descendants, which would break the
+   physics layer (clones at body root must be positioned against the viewport).
+   Therefore: body has NO transform; .shake-wrap has the shake.
+
+   .shake-wrap is the new "page" container. It takes the original body grid
+   role: two-pane on desktop, single column on mobile. */
+.shake-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  justify-items: center;
+  width: 100%;
+  min-height: 100dvh;
+  padding:
+    max(env(safe-area-inset-top, 0px), 24px)
+    20px
+    max(env(safe-area-inset-bottom, 0px), 24px);
+  will-change: transform;
+}
+/* TWO shake animations on the same wrapper:
+   .is-beating  — fires on every detected music beat (shake.js)
+                  subtle vertical compression — feels like a "thump" with weight
+   .is-shaking  — fires on every physics floor impact (physics.js)
+                  bigger sway + rotation — feels like the page got hit
+   JS in both modules restarts via the reflow trick so rapid events keep firing. */
+.shake-wrap.is-beating {
+  animation: page-beat 220ms cubic-bezier(.34, 1.56, .55, 1);
+}
+@keyframes page-beat {
+  0%   { transform: translate(0, 0)   scale(1); }
+  35%  { transform: translate(0, 7px) scale(0.992); }
+  100% { transform: translate(0, 0)   scale(1); }
+}
+
+.shake-wrap.is-shaking {
+  animation: page-shake 320ms cubic-bezier(.34, 1.6, .55, 1);
+}
+@keyframes page-shake {
+  0%   { transform: translate(0, 0)        rotate(0); }
+  18%  { transform: translate(-14px, 16px) rotate(-0.8deg); }
+  42%  { transform: translate(10px, -8px)  rotate(0.5deg); }
+  68%  { transform: translate(-6px, 4px)   rotate(-0.25deg); }
+  100% { transform: translate(0, 0)        rotate(0); }
+}
+
+.stage {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}

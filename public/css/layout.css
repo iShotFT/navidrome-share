@@ -1,0 +1,150 @@
+/* Responsive shell. Mobile + desktop split. */
+
+.plyr--audio, .plyr, #player {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0,0,0,0) !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 899px) {
+  .hero { display: none; }
+
+  /* Mobile: .stage takes the full small-viewport height so URL-bar collapse
+     never grows the content area. We let it scroll if content exceeds the
+     viewport, but the scrollbar is HIDDEN visually so it never paints over
+     the bottom controls.  Touch swipe still works. */
+  .shake-wrap {
+    align-items: stretch;
+    justify-items: stretch;
+    padding: 0;
+    /* svh (small viewport height) = the height when browser chrome is visible.
+       Using it guarantees no content is hidden by the bottom URL bar. */
+    min-height: 100svh;
+  }
+  .stage {
+    height: 100svh;             /* fixed to small viewport — content never hides under URL bar */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    justify-content: safe center;
+    padding:
+      max(env(safe-area-inset-top, 0px), 24px)
+      20px
+      max(env(safe-area-inset-bottom, 0px), 24px);
+    /* Hide scrollbar visually — touch swipe still scrolls. */
+    scrollbar-width: none;       /* Firefox */
+    /* Body has touch-action:none to kill iOS rubber-band overscroll. We
+       opt back in to vertical pan on the stage so the tracklist + content
+       can still be swipe-scrolled inside it. */
+    touch-action: pan-y;
+  }
+  .stage::-webkit-scrollbar { display: none; }   /* WebKit / Blink */
+  .tracklist {
+    max-height: none;
+    overflow: visible;
+    padding-bottom: 4px;
+  }
+
+  /* Mobile: center the meta text instead of left-aligning. */
+  .head        { align-items: center; text-align: center; }
+  .title, .artist, .album { text-align: center; }
+}
+
+@media (min-width: 900px) {
+  .shake-wrap {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: stretch;
+    justify-items: stretch;
+    padding: 0;
+    min-height: 100dvh;
+  }
+  .stage {
+    grid-column: 2;
+    max-width: 560px;
+    width: 100%;
+    justify-self: start;
+    align-self: center;
+    padding: 56px 64px 56px 0;
+    gap: 28px;
+  }
+  .hero {
+    grid-column: 1;
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 56px 64px;
+    /* overflow: visible — the radial visualizer extends ~18% beyond the cover.
+       body owns global overflow:hidden, so the canvas can spill into column 2
+       without causing scrollbars. Clipping here was clipping the visualizer. */
+  }
+  .hero-art {
+    width: min(62vh, 100%);
+    max-width: 680px;
+    aspect-ratio: 1;
+  }
+  .stage .art-mobile { display: none; }
+  .title { font-size: clamp(2.1rem, 3vw, 3rem); letter-spacing: -0.025em; }
+  .artist { font-size: 1.15rem; }
+  .ctrl-play { width: 84px; height: 84px; }
+
+  /* Desktop layout — play button sits LEFT of the title/artist/album stack.
+     We restructure .stage as a 2-column grid: the .primary-ctrls (now just
+     the play button — prev/next hidden) and .head live in row 1, side by side.
+     Everything else (bar, controls, tracklist) spans both columns below. */
+  .stage {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 26px;
+    row-gap: 26px;
+    align-items: start;
+  }
+  .primary-ctrls {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    /* override the 56px - auto - 56px (prev/play/next) layout: just the play. */
+    grid-template-columns: auto;
+    gap: 0;
+    padding: 0;
+  }
+  .primary-ctrls .ctrl-side,
+  .primary-ctrls .ctrl-spacer { display: none; }
+
+  .head {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    text-align: left;
+  }
+  .bar       { grid-column: 1 / -1; }
+  .controls  { grid-column: 1 / -1; }
+  .tracklist { grid-column: 1 / -1; }
+  .analyzing { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1600px) {
+  .shake-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 120px); }
+  .hero { padding: 72px 96px; }
+}
+
+@media (max-width: 420px) {
+  .ctrl-play { width: 68px; height: 68px; }
+  .ctrl-play svg { width: 30px; height: 30px; }
+  .ctrl-side, .ctrl-spacer { width: 48px; height: 48px; }
+  .primary-ctrls { gap: 18px; grid-template-columns: 48px auto 48px; }
+}
+
+.stage > * { animation: rise 480ms var(--ease) both; }
+.stage > *:nth-child(1) { animation-delay: 0ms; }
+.stage > *:nth-child(2) { animation-delay: 60ms; }
+.stage > *:nth-child(3) { animation-delay: 120ms; }
+.stage > *:nth-child(4) { animation-delay: 180ms; }
+.stage > *:nth-child(5) { animation-delay: 240ms; }
+.stage > *:nth-child(6) { animation-delay: 300ms; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}

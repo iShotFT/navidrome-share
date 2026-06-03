@@ -1,0 +1,28 @@
+services:
+  navidrome-share:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: navidrome-share:local
+    container_name: navidrome-share
+    restart: unless-stopped
+    networks:
+      - music_net               # shared network with Navidrome (service name: navidrome)
+    ports:
+      # Bind to loopback and put your own reverse proxy / TLS in front.
+      - "127.0.0.1:3000:3000"
+    environment:
+      - UPSTREAM_URL=http://navidrome:4533        # internal Navidrome address
+      - PUBLIC_HOST=https://share.example.com     # public origin this sidecar is served from
+      - MUSIC_HOST=https://music.example.com      # public Navidrome origin
+      - SITE_NAME=Navidrome Share                 # branding in og:site_name / oEmbed
+      - CACHE_TTL_MS=300000                       # 5 min in-memory cache on share JSON
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/-/healthz"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+networks:
+  music_net:
+    external: true

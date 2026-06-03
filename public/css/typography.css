@@ -1,0 +1,30 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 2px;
+}
+.title {
+  font-size: clamp(1.5rem, 4.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  /* Continuous soft halo. Beat-driven flash + scale added only in fun.css. */
+  text-shadow: 0 0 calc(8px + var(--bass) * 18px) color-mix(in oklab, var(--accent) 40%, transparent);
+  transition: text-shadow 240ms cubic-bezier(.2, .9, .3, 1);
+  will-change: text-shadow;
+}
+/* Per-letter spans (inserted by the template) — gives the physics layer
+   something to tear off individually on a drop. Default style is invisible. */
+.char {
+  display: inline-block;
+}
+.char-space {
+  white-space: pre;
+}
+
+.artist { font-size: 1rem;    font-weight: 500; color: var(--fg-dim);   margin: 0; }
+.album  { font-size: 0.85rem; font-weight: 500; color: var(--fg-faint); margin: 0; }

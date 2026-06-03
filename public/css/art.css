@@ -1,0 +1,60 @@
+/* Album art container, conic halo, radial visualizer canvas, play overlay. */
+
+.art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r-24);
+  isolation: isolate;
+  overflow: visible;
+  /* Default: continuous gentle scale with bass amplitude. The discrete --beat
+     pulse is added ONLY in fun mode (see fun.css). */
+  transform: scale(calc(1 + var(--bass) * 0.018));
+  transition: transform 240ms cubic-bezier(.2, .9, .3, 1);
+  will-change: transform;
+}
+.art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--r-24);
+  position: relative;
+  z-index: 2;
+  box-shadow:
+    var(--shadow-2),
+    0 0 0 1px var(--hairline),
+    0 0 calc(40px + var(--energy) * 60px) calc(-10px + var(--energy) * 12px) var(--accent-glow);
+  transition: box-shadow 240ms cubic-bezier(.2, .9, .3, 1);
+  will-change: box-shadow;
+}
+
+.viz-canvas {
+  position: absolute;
+  inset: -18%;
+  width: 136%;
+  height: 136%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 480ms var(--ease);
+  filter: drop-shadow(0 0 8px var(--accent-glow));
+}
+body.is-playing .viz-canvas { opacity: 0.92; }
+
+.halo {
+  position: absolute;
+  inset: -14%;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from calc(var(--hue, 0) * 1deg),
+    var(--accent), var(--accent-2), var(--tint), var(--accent-2), var(--accent)
+  );
+  filter: blur(40px);
+  opacity: calc(0.30 + var(--energy) * 0.45);
+  animation: spin calc(28s - var(--energy, 0) * 12s) linear infinite;
+  transition: opacity 120ms linear;
+  will-change: transform, opacity;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

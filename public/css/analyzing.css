@@ -1,0 +1,53 @@
+/* Analyzing pill — appears above the progress bar while offline analysis runs.
+   JS toggles `.is-visible` via 'analyze-start' / 'analyze-end' events. */
+
+.analyzing {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: color-mix(in oklab, var(--accent) 35%, var(--fg));
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 240ms var(--ease), transform 240ms var(--ease);
+  /* CRITICAL: this element is a child of .stage, which applies
+     `animation: rise 480ms both` to all children. With `both` fill-mode the
+     animation's end state (opacity:1) is preserved AFTER it ends, overriding
+     our opacity:0 declaration here. That made the pill stuck on. Cancelling
+     the inherited entrance animation. */
+  animation: none !important;
+}
+.analyzing.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* When no --progress is set yet, fall back to a spinner. Once analysis-offline.js
+   starts setting --progress, the conic-gradient takes over and the spin animation
+   keeps running on top for visual interest. */
+.analyzing-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--accent) var(--progress, 0%),
+    color-mix(in oklab, var(--accent) 25%, transparent) 0
+  );
+  position: relative;
+  animation: analyzing-spin 1.2s linear infinite;
+}
+.analyzing-spinner::after {
+  /* dark hole — turns the disc into a ring */
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+}
+@keyframes analyzing-spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,70 @@
+/* Ambient background layers (z: -3 .. -1).
+   .backdrop = blurred cover; .mesh = palette-driven mesh gradient; .scrim = top→bottom darken. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* + brightness boost AND + saturate boost on drop-flash → backdrop visibly
+     pops at the moment of each detected drop, regardless of fun mode. */
+  filter:
+    blur(48px)
+    saturate(calc(180% + var(--drop-flash) * 80%))
+    brightness(calc(0.75 + var(--drop-flash) * 0.35))
+    hue-rotate(calc(var(--hue, 0) * 1deg));
+  transform: scale(calc(1.2 + var(--bass) * 0.06 + var(--drop-flash) * 0.05));
+  opacity: calc(0.72 + var(--energy) * 0.22 + var(--drop-flash) * 0.20);
+  transition:
+    background-image 600ms var(--ease),
+    opacity 700ms cubic-bezier(.2, .9, .3, 1),
+    filter 700ms cubic-bezier(.2, .9, .3, 1),
+    transform 700ms cubic-bezier(.2, .9, .3, 1);
+  will-change: transform, opacity, filter;
+}
+
+.mesh {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(50% 60% at  18% 18%, color-mix(in oklab, var(--tint)     calc(28% + var(--energy) * 22%), transparent) 0%, transparent 70%),
+    radial-gradient(55% 65% at  82% 32%, color-mix(in oklab, var(--accent-2) calc(22% + var(--mid)    * 24%), transparent) 0%, transparent 75%),
+    radial-gradient(70% 60% at  50% 92%, color-mix(in oklab, var(--accent)   calc(12% + var(--bass)   * 28%), transparent) 0%, transparent 78%);
+  pointer-events: none;
+  transition: background 180ms var(--ease);
+  will-change: background;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(5,5,7,0.05) 0%, rgba(5,5,7,0.55) 100%),
+    radial-gradient(120% 80% at 50% 0%, transparent 0%, rgba(5,5,7,0.20) 100%);
+  pointer-events: none;
+}
+
+/* RGB-split / chromatic burst overlays — invisible until --drop-flash spikes (fun mode). */
+.rgb-r, .rgb-g, .rgb-b {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background-size: cover;
+  background-position: center;
+}
+.strobe {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: white;
+  opacity: 0;
+  mix-blend-mode: overlay;
+}

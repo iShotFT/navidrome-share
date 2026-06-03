@@ -1,0 +1,13 @@
+/* Manifest — every actual rule lives in css/. */
+@import url('/static/css/base.css');
+@import url('/static/css/layers.css');
+@import url('/static/css/art.css');
+@import url('/static/css/typography.css');
+@import url('/static/css/controls.css');
+@import url('/static/css/progress.css');
+@import url('/static/css/tracklist.css');
+@import url('/static/css/analyzing.css');
+@import url('/static/css/layout.css');
+@import url('/static/css/fun.css');
+@import url('/static/css/physics.css');
+@import url('/static/css/motion-reduce.css');
